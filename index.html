@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🏆 ОЛІМПІЙСЬКІ ІГРИ — Anchak Games</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#070b18;color:#eef2ff;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+  header{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#131a33;border-bottom:2px solid #26315e;flex:0 0 auto}
+  header a{color:#9fd0ff;text-decoration:none;font-weight:700;font-size:13.5px;white-space:nowrap;padding:5px 8px;border:1px solid #35509e;border-radius:8px;background:#1a2450}
+  header h1{font-size:17px;letter-spacing:.5px;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tallyMini{font-weight:800;color:#ffd94d;white-space:nowrap;font-size:14px}
+  #soundBtn{background:#1a2450;color:#fff;border:1px solid #35509e;border-radius:8px;font-size:16px;padding:4px 9px;cursor:pointer}
+  #status{flex:0 0 auto;background:#0d1330;color:#ffe9a8;text-align:center;font-size:13.5px;font-weight:700;padding:3px 8px;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #main{flex:1;display:grid;grid-template-columns:106px 1fr 106px;min-height:0;background:#000}
+  .bar{background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px;padding:10px 8px}
+  .bar .barTitle{color:#5f74b8;font-size:10.5px;font-weight:800;text-align:center;letter-spacing:.4px}
+  .ctlBtn{background:linear-gradient(180deg,#2a3a7d,#1a2450);color:#fff;border:2px solid #4663c4;border-radius:14px;font-size:21px;font-weight:800;padding:14px 4px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.15}
+  .ctlBtn small{display:block;font-size:10.5px;font-weight:700;color:#a9c2ff}
+  .ctlBtn:active,.ctlBtn.pressed{background:linear-gradient(180deg,#ffd94d,#e8a91c);color:#231a00;border-color:#ffe9a8}
+  .ctlBtn:active small,.ctlBtn.pressed small{color:#5c4300}
+  #stageWrap{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;background:#000}
+  canvas{display:block;border-radius:6px;background:#87b7e8}
+  .overlay{position:absolute;inset:0;overflow-y:auto;background:linear-gradient(180deg,rgba(10,16,44,.96),rgba(16,24,64,.97));padding:12px;display:none;z-index:5}
+  .overlay.show{display:block}
+  .overlay h2{text-align:center;font-size:21px;margin:2px 0 4px}
+  .overlay .sub{text-align:center;color:#b9cdf5;font-size:13px;margin-bottom:10px;line-height:1.4}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;max-width:880px;margin:0 auto}
+  .card{background:#1a2450;border:2px solid #35509e;border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;color:#eef2ff;font-family:inherit}
+  .card:hover{border-color:#ffd94d}
+  .card .ic{font-size:32px;line-height:1.1}
+  .card .nm{font-weight:800;font-size:14.5px;margin:3px 0 2px}
+  .card .ds{font-size:11.5px;color:#a9c2ff;line-height:1.35;min-height:30px}
+  .card .rec{font-size:12px;font-weight:800;color:#ffd94d;margin-top:4px}
+  .card .med{font-size:15px;min-height:19px}
+  .panel{max-width:640px;margin:10px auto 0;background:#121c42;border:1px solid #2c3d80;border-radius:14px;padding:10px 12px}
+  .panel h3{text-align:center;font-size:15px;margin-bottom:6px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:4px 6px;text-align:left;border-bottom:1px solid #26315e}
+  th{color:#9fb6e8;font-size:12px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.me td{background:#2a2a12;font-weight:800;color:#ffe9a8}
+  .btnRow{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:12px auto 4px;max-width:700px}
+  .bigBtn{background:linear-gradient(180deg,#ffd94d,#e8a91c);color:#231a00;border:0;border-radius:12px;font-size:16px;font-weight:800;padding:11px 18px;cursor:pointer;font-family:inherit}
+  .bigBtn:disabled{opacity:.4;cursor:default}
+  .ghostBtn{background:#1a2450;color:#cfe0ff;border:2px solid #35509e;border-radius:12px;font-size:15px;font-weight:700;padding:10px 16px;cursor:pointer;font-family:inherit}
+  .note{max-width:700px;margin:10px auto 0;color:#93a9dd;font-size:12.5px;line-height:1.45;text-align:center}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px auto 2px;max-width:520px}
+  .pod{flex:1;text-align:center}
+  .pod .who{font-size:34px;line-height:1.1}
+  .pod .pname{font-weight:800;font-size:13.5px}
+  .pod .pval{font-size:12.5px;color:#ffd94d;font-weight:700}
+  .pod .block{margin-top:5px;border-radius:8px 8px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:5px;font-size:19px;font-weight:900;color:#231a00}
+  .pod.p1 .block{height:86px;background:linear-gradient(180deg,#ffe97a,#e8a91c)}
+  .pod.p2 .block{height:62px;background:linear-gradient(180deg,#f2f5fa,#aeb9cc)}
+  .pod.p3 .block{height:46px;background:linear-gradient(180deg,#f0b27a,#b56a2e)}
+  .laurel{text-align:center;font-size:22px;letter-spacing:6px}
+  @media (orientation:portrait){
+    #main{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}
+    #stageWrap{grid-column:1/3;grid-row:1}
+    #leftBar{grid-column:1;grid-row:2}
+    #rightBar{grid-column:2;grid-row:2}
+    .bar{flex-direction:row;align-items:stretch;padding:8px;gap:8px}
+    .bar .barTitle{display:none}
+    .ctlBtn{flex:1;padding:16px 2px}
+    header h1{font-size:15px}
+  }
+  @media (max-height:500px){
+    header{padding:3px 8px}header h1{font-size:14px}
+    #status{font-size:12px;min-height:18px;padding:2px 6px}
+    .ctlBtn{padding:9px 3px;font-size:18px}
+    .overlay h2{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="https://anchak-0990.github.io/anchak-games/">← До каталогу</a>
+  <h1>🏆 ОЛІМПІЙСЬКІ ІГРИ</h1>
+  <span id="tallyMini" title="Твої медалі в цій олімпіаді">🥇0 🥈0 🥉0</span>
+  <button id="soundBtn" title="Звук">🔊</button>
+</header>
+<div id="status">Обери дисципліну 🌿</div>
+<div id="main">
+  <div class="bar" id="leftBar"></div>
+  <div id="stageWrap">
+    <canvas id="cv" width="960" height="540"></canvas>
+    <div class="overlay show" id="menuOv"></div>
+    <div class="overlay" id="introOv"></div>
+    <div class="overlay" id="resultOv"></div>
+    <div class="overlay" id="finalOv"></div>
+  </div>
+  <div class="bar" id="rightBar"></div>
+</div>
+<script>
+"use strict";
+/* ============ ЧИСТА ЛОГІКА (ті самі формули, що й у грі; перевіряється симуляціями) ============ */
+//PURE-START
+const RIVALS=[
+  {name:"Марко",skill:0.85,emoji:"🧑"},
+  {name:"Софія",skill:0.65,emoji:"👩"},
+  {name:"Дмитро",skill:0.35,emoji:"🧔"},
+  {name:"Олена",skill:0.1,emoji:"👱‍♀️"},
+  {name:"Іван",skill:-0.2,emoji:"👨"},
+  {name:"Наталя",skill:-0.5,emoji:"👧"},
+  {name:"Богдан",skill:-0.8,emoji:"🧒"}
+];
+const DISC={
+  run:   {icon:"🏃",name:"Біг 100 м",unit:"с",better:"low",dec:2,mean:11.43,sd:0.42,min:10.00,max:12.90,
+          desc:"Ритм натискань ◀ ▶ по черзі"},
+  jump:  {icon:"🦘",name:"Стрибки у довжину",unit:"м",better:"high",dec:2,mean:7.60,sd:0.45,min:5.60,max:8.60,
+          desc:"Розбіг ▶ і відштовхування біля планки"},
+  javelin:{icon:"🎯",name:"Метання списа",unit:"м",better:"high",dec:2,mean:70,sd:6.0,min:46,max:92,
+          desc:"Кут ▲▼ і сила кидка"},
+  swim:  {icon:"🏊",name:"Плавання 50 м",unit:"с",better:"low",dec:2,mean:27.65,sd:1.6,min:23.2,max:33.5,
+          desc:"Гребки в ритм і вчасне дихання"},
+  lift:  {icon:"🏋️",name:"Важка атлетика",unit:"кг",better:"high",dec:1,mean:129.5,sd:11,min:95,max:170,
+          desc:"Обери вагу, підніми й утримай баланс"},
+  archery:{icon:"🏹",name:"Стрільба з лука",unit:"оч.",better:"high",dec:0,mean:47.5,sd:5.0,min:30,max:59,
+          desc:"Приціл, вітер і 6 стріл"},
+  dive:  {icon:"🤸",name:"Стрибки у воду",unit:"оч.",better:"high",dec:1,mean:124,sd:12,min:85,max:172,
+          desc:"Комбінація обертів і чистий вхід у воду"}
+};
+const DISC_ORDER=["run","jump","javelin","swim","lift","archery","dive"];
+function gauss(rng){let u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+/* Результат суперника: майстерність зсуває середнє, форма дня — випадкова.
+   Для "менше = краще" сильніший суперник має менший результат. */
+function rivalResult(discId,rival,rng){
+  const d=DISC[discId],dir=d.better==="low"?-1:1;
+  let v=d.mean+dir*(rival.skill*d.sd*0.85+gauss(rng)*d.sd*0.62);
+  v=clamp(v,d.min,d.max);
+  if(discId==="lift")v=Math.round(v/2.5)*2.5;
+  if(discId==="archery")v=Math.round(v);
+  return v;
+}
+function sortResults(rows,discId){
+  const dir=DISC[discId].better==="low"?1:-1;
+  return rows.slice().sort((a,b)=>dir*(a.value-b.value));
+}
+/* --- Моделі гравця (використовуються і в грі, і в симуляціях балансу) --- */
+/* Біг: кожне натискання дає імпульс, чергування сторін — повний, та сама сторона — слабкий. */
+function runStep(st,dt){st.v-=(0.14*st.v+0.009*st.v*st.v)*dt;if(st.v<0)st.v=0;st.x+=st.v*dt;st.t+=dt;}
+function runTap(st,side){
+  const alt=side!==st.lastSide;
+  st.v+= (alt?3.15:1.4)*(1-st.v/11.0);
+  st.lastSide=side;
+}
+function runTimeModel(rate,altShare,reaction){
+  const st={x:0,v:0,t:0,lastSide:"L"};let nextTap=0.12,side="R",n=0;
+  while(st.x<100&&st.t<30){
+    const dt=0.005;runStep(st,dt);
+    if(st.t>=nextTap){n++;const alt=(n%10)<altShare*10;side=alt?(side==="L"?"R":"L"):side;runTap(st,side);nextTap+=1/rate;}
+  }
+  return st.t+reaction;
+}
+/* Стрибок: швидкість розбігу від натискань ▶, відстань від швидкості й точності відштовхування.
+   err<0 — відштовхнувся до планки (втрачає цю відстань), err>0 — заступ. */
+function jumpSpeedModel(rate){
+  let v=0,x=0,t=0,nextTap=0.1;
+  while(x<40&&t<12){const dt=0.005;v-=(0.14*v+0.009*v*v)*dt;if(v<0)v=0;x+=v*dt;t+=dt;
+    if(t>=nextTap){v+=2.9*(1-v/11.0);nextTap+=1/rate;}}
+  return v;
+}
+function jumpDistance(speed,err){
+  if(err>0)return 0;
+  const q=Math.exp(-Math.pow(err/1.3,2)); /* точність біля планки */
+  return Math.max(0,0.42*speed+1.9*q+2.0);
+}
+/* Спис: балістика з поправкою на опір повітря. */
+function javelinDistance(angleDeg,power){
+  const v=15.5+13.5*power,a=angleDeg*Math.PI/180;
+  return v*v*Math.sin(2*a)/9.81*0.95+1.8;
+}
+/* Плавання: якість гребка 0..1 (точність у ритм), пропущені вдихи ріжуть швидкість. */
+function swimSpeed(quality,oxygen){
+  let v=1.34+0.80*quality;
+  if(oxygen<=0)v*=0.62;else if(oxygen<30)v*=0.88;
+  return v;
+}
+function swimTimeModel(quality,breathMissShare,reaction){
+  /* кисень: -4.2/с, вдих кожні ~6 с дає +58, якщо не пропустив */
+  let x=0,t=0,o2=100,nextBreath=6;
+  while(x<50&&t<60){const dt=0.01;o2=Math.max(0,o2-4.2*dt);
+    if(t>=nextBreath){if(breathMissShare<0.5||Math.floor(t/6)%2===0)o2=Math.min(100,o2+58*(1-breathMissShare));nextBreath+=6;}
+    x+=swimSpeed(quality,o2)*dt;t+=dt;}
+  return t+reaction;
+}
+/* Важка атлетика: гранична вага, яку гравець реально підніме за своєї швидкості натискань
+   і точності балансу. Вище неї штанга падає. */
+function liftCapacity(mashRate,balanceSkill){
+  return 102+mashRate*6+balanceSkill*10;
+}
+/* Лучництво: очки стріли за відстанню від центра (радіус мішені 90 px, кільце 9 px). */
+function arrowScore(distPx){
+  if(distPx>90)return 0;
+  return 10-Math.floor(distPx/9);
+}
+/* Стрибки у воду: складність від виконаних обертів, виконання ріжуть помилки й вхід. */
+function diveScore(rotationsDone,rotationsTotal,mistakes,entryErr){
+  const difficulty=44+rotationsDone*7;
+  const exec=clamp(1-mistakes*0.06-entryErr*0.35,0.35,1);
+  return difficulty*exec+ (rotationsDone===rotationsTotal?4:0);
+}
+//PURE-END
+
+/* ============ СТАН, ЗБЕРЕЖЕННЯ, ЗВУК ============ */
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d");
+const SAVE_KEY="olympic-anchak-v1";
+let save={records:{},bestMedal:{},tournament:{results:{}},sound:true};
+let storageWarned=false;
+try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const p=JSON.parse(raw);if(p&&p.tournament)save=Object.assign(save,p);}}catch(e){}
+function persist(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}
+  catch(e){if(!storageWarned){storageWarned=true;setStatus("⚠️ Браузер не дає зберегти рекорди");}}
+}
+function fmt(id,v){
+  if(id==="lift"&&v<=0)return "без заліку";
+  return v.toFixed(DISC[id].dec).replace(".",",")+" "+DISC[id].unit;
+}
+const MEDALS=["🥇","🥈","🥉"];
+let audioCtx=null;
+function ensureAudio(){
+  if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+}
+function tone(freq,dur,type,vol,delay){
+  if(!save.sound||!audioCtx)return;
+  const t=audioCtx.currentTime+(delay||0);
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type||"sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(vol||0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.02);
+}
+function noiseSnd(dur,vol,freq,delay){
+  if(!save.sound||!audioCtx)return;
+  const t=audioCtx.currentTime+(delay||0);
+  const len=Math.max(1,audioCtx.sampleRate*dur);
+  const buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+  const ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+  const src=audioCtx.createBufferSource();src.buffer=buf;
+  const f=audioCtx.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||800;
+  const g=audioCtx.createGain();g.gain.value=vol||0.1;
+  src.connect(f).connect(g).connect(audioCtx.destination);src.start(t);
+}
+const sfx={
+  click(){tone(660,0.06,"triangle",0.06);},
+  good(){tone(880,0.12,"triangle",0.1);tone(1320,0.14,"triangle",0.08,0.07);},
+  bad(){tone(196,0.22,"sawtooth",0.06);},
+  whistle(){tone(2200,0.28,"square",0.045);tone(2200,0.28,"square",0.045,0.34);},
+  start(){tone(440,0.15,"square",0.07);tone(880,0.35,"square",0.09,0.2);},
+  splash(big){noiseSnd(big?0.5:0.3,big?0.16:0.08,900);},
+  thud(){tone(90,0.18,"sine",0.18);noiseSnd(0.12,0.06,300);},
+  cheer(){noiseSnd(1.4,0.07,1200);noiseSnd(1.1,0.05,700,0.15);},
+  fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,0.34,"triangle",0.12,i*0.16));}
+};
+$("soundBtn").textContent=save.sound?"🔊":"🔇";
+$("soundBtn").addEventListener("click",()=>{
+  ensureAudio();save.sound=!save.sound;
+  $("soundBtn").textContent=save.sound?"🔊":"🔇";persist();
+  if(save.sound)sfx.click();
+});
+let lastStatus="";
+function setStatus(t){if(t!==lastStatus){lastStatus=t;$("status").textContent=t;}}
+
+/* ============ МЕДАЛЬНИЙ ЗАЛІК ============ */
+function standings(){
+  const names=["Ти",...RIVALS.map(r=>r.name)];
+  const emojis={"Ти":"⭐"};RIVALS.forEach(r=>emojis[r.name]=r.emoji);
+  const tab={};names.forEach(n=>tab[n]={name:n,emoji:emojis[n],g:0,s:0,b:0});
+  for(const id of DISC_ORDER){
+    const rows=save.tournament.results[id];if(!rows)continue;
+    rows.forEach(r=>{if(r.place===1)tab[r.name].g++;else if(r.place===2)tab[r.name].s++;else if(r.place===3)tab[r.name].b++;});
+  }
+  return names.map(n=>tab[n]).sort((a,b)=>b.g-a.g||b.s-a.s||b.b-a.b);
+}
+function doneCount(){return DISC_ORDER.filter(id=>save.tournament.results[id]).length;}
+function updateTallyMini(){
+  const me=standings().find(x=>x.name==="Ти");
+  $("tallyMini").textContent="🥇"+me.g+" 🥈"+me.s+" 🥉"+me.b;
+}
+function playerPlaceIn(id){
+  const rows=save.tournament.results[id];if(!rows)return null;
+  const me=rows.find(r=>r.name==="Ти");return me?me.place:null;
+}
+
+/* ============ КНОПКИ (чорні смуги, НЕ на полі) ============ */
+let G=null;               /* поточна дисципліна */
+const held=new Set();
+function setButtons(list){
+  const L=$("leftBar"),R=$("rightBar");L.innerHTML="";R.innerHTML="";
+  const mk=(parent,title)=>{const d=document.createElement("div");d.className="barTitle";d.textContent=title;parent.appendChild(d);};
+  mk(L,"КЕРУВАННЯ");mk(R,"КЕРУВАННЯ");
+  list.forEach(b=>{
+    const btn=document.createElement("button");
+    btn.className="ctlBtn";btn.dataset.action=b.action;
+    btn.innerHTML=b.label+(b.sub?"<small>"+b.sub+"</small>":"");
+    const down=e=>{e.preventDefault();ensureAudio();btn.classList.add("pressed");pressAction(b.action,true);};
+    const up=e=>{e.preventDefault();btn.classList.remove("pressed");pressAction(b.action,false);};
+    btn.addEventListener("pointerdown",down);
+    btn.addEventListener("pointerup",up);
+    btn.addEventListener("pointerleave",up);
+    btn.addEventListener("pointercancel",up);
+    btn.addEventListener("contextmenu",e=>e.preventDefault());
+    (b.side==="L"?L:R).appendChild(btn);
+  });
+}
+function menuButtons(){
+  setButtons([
+    {action:"menu",label:"🏠",sub:"Меню",side:"L"},
+    {action:"next",label:"▶",sub:"Далі",side:"R"}
+  ]);
+}
+function pressAction(action,down){
+  if(down)held.add(action);else held.delete(action);
+  if(!G){
+    if(down&&action==="menu")renderMenu();
+    if(down&&action==="next"){
+      const nxt=DISC_ORDER.find(id=>!save.tournament.results[id]);
+      if(nxt)renderIntro(nxt);else if(doneCount()===7)renderFinal();
+    }
+    return;
+  }
+  if(G.press)G.press(action,down);
+}
+const KEYMAP={
+  ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",
+  ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",
+  Space:"act",KeyJ:"act",Enter:"alt",KeyK:"alt",ShiftLeft:"alt",ShiftRight:"alt"
+};
+window.addEventListener("keydown",e=>{
+  const a=KEYMAP[e.code];if(!a)return;
+  e.preventDefault();ensureAudio();
+  if(e.repeat)return;
+  document.querySelectorAll('.ctlBtn[data-action="'+a+'"]').forEach(b=>b.classList.add("pressed"));
+  pressAction(a,true);
+});
+window.addEventListener("keyup",e=>{
+  const a=KEYMAP[e.code];if(!a)return;
+  document.querySelectorAll('.ctlBtn[data-action="'+a+'"]').forEach(b=>b.classList.remove("pressed"));
+  pressAction(a,false);
+});
+window.addEventListener("pointerdown",ensureAudio,{once:false});
+
+/* ============ ЕКРАНИ ============ */
+function showOv(id){
+  ["menuOv","introOv","resultOv","finalOv"].forEach(x=>$(x).classList.toggle("show",x===id));
+}
+function standingsTableHTML(){
+  const rows=standings().map((r,i)=>
+    '<tr class="'+(r.name==="Ти"?"me":"")+'"><td>'+(i+1)+'. '+r.emoji+' '+r.name+'</td>'+
+    '<td class="num">🥇 '+r.g+'</td><td class="num">🥈 '+r.s+'</td><td class="num">🥉 '+r.b+'</td></tr>').join("");
+  return '<div class="panel"><h3>🌿 Медальний залік цієї олімпіади ('+doneCount()+'/7 дисциплін)</h3>'+
+    '<table><tr><th>Спортсмен</th><th class="num">Золото</th><th class="num">Срібло</th><th class="num">Бронза</th></tr>'+rows+'</table></div>';
+}
+function renderMenu(){
+  G=null;showOv("menuOv");menuButtons();updateTallyMini();
+  setStatus("Обери дисципліну 🌿");
+  const cards=DISC_ORDER.map(id=>{
+    const d=DISC[id],place=playerPlaceIn(id);
+    const rec=save.records[id]!=null?fmt(id,save.records[id]):"—";
+    const best=save.bestMedal[id]?MEDALS[save.bestMedal[id]-1]:"";
+    return '<button class="card" data-disc="'+id+'"><div class="ic">'+d.icon+'</div>'+
+      '<div class="nm">'+d.name+'</div><div class="ds">'+d.desc+'</div>'+
+      '<div class="med">'+(place?MEDALS[place-1]||("місце "+place):"")+'</div>'+
+      '<div class="rec">🏆 Рекорд: '+rec+(best?" · найкраща медаль "+best:"")+'</div></button>';
+  }).join("");
+  $("menuOv").innerHTML=
+    '<div class="laurel">🌿 🔥 🌿</div><h2>ОЛІМПІЙСЬКІ ІГРИ</h2>'+
+    '<div class="sub">Сім дисциплін, сім суперників, медалі за чесний результат.<br>'+
+    'Тренувань і прокачок тут немає навмисно: усе вирішують твої руки й таймінг, а не куплені відсотки.</div>'+
+    '<div class="cards">'+cards+'</div>'+
+    (doneCount()>0?standingsTableHTML():"")+
+    '<div class="btnRow"><button class="bigBtn" id="finalBtn" '+(doneCount()===7?"":"disabled")+'>'+
+    '🏆 Підсумкова церемонія ('+doneCount()+'/7)</button>'+
+    '<button class="ghostBtn" id="newBtn">🔄 Нова олімпіада</button></div>'+
+    '<div class="note">Клавіатура: WASD / стрілки (працює і в українській розкладці), ДІЯ — Пробіл або J, друга кнопка — Enter або K.<br>'+
+    'На телефоні кнопки — на чорних смугах збоку або внизу, поле завжди вільне. Рекорди й залік зберігаються.</div>';
+  $("menuOv").querySelectorAll("[data-disc]").forEach(c=>
+    c.addEventListener("click",()=>{ensureAudio();sfx.click();renderIntro(c.dataset.disc);}));
+  const fb=$("finalBtn");if(fb)fb.addEventListener("click",()=>{ensureAudio();renderFinal();});
+  $("newBtn").addEventListener("click",()=>{ensureAudio();newOlympiad();});
+}
+function newOlympiad(){
+  save.tournament={results:{}};persist();sfx.whistle();renderMenu();
+  setStatus("🔥 Нова олімпіада почалася! Рекорди лишились.");
+}
+const HOW={
+  run:"🏃 Натискай ◀ і ▶ <b>по черзі</b> (A/D або стрілки) — ритм дає швидкість. Та сама сторона двічі — слабкий крок. Не стартуй до сигналу: фальстарт +0,25 с.",
+  jump:"🦘 Розганяйся натисканнями ▶ (D), а біля білої планки тисни 🦘 (Пробіл/W). Заступ за планку — спроба згоріла. Три спроби, зараховується найкраща.",
+  javelin:"🎯 Кут обери ▲▼ (W/S), підтвердь ДІЄЮ, потім зупини смугу сили вчасно. Найдалі летить спис під кутом близько 40°. Три спроби.",
+  swim:"🏊 Тисни ГРЕБОК (Пробіл/J), коли мітка проходить зелений центр. Коли з'явиться 🌬 — вдихни (W/K), інакше кисень впаде й швидкість просяде. Вдих не вчасно теж гальмує.",
+  lift:"🏋️ Обери вагу ◀▶ і підтвердь. Потім швидко тисни ДІЮ, щоб підняти штангу, і утримай баланс ◀▶, поки мине таймер. Важча вага — більший результат, але легше впустити. Три спроби.",
+  archery:"🏹 Прицілюйся WASD/стрілками, стріляй ДІЄЮ. Вітер зносить стрілу — цілься з поправкою. Рука тремтить дедалі сильніше, тож не тягни. Шість стріл, максимум 60 очок.",
+  dive:"🤸 Тисни ДІЮ для стрибка, у польоті швидко повторюй комбінацію стрілок — кожна правильна дає оберт. Наприкінці тисни ДІЮ точно при вході у воду: чистий вхід — малий сплеск і високі оцінки. Два стрибки."
+};
+function renderIntro(id){
+  G=null;showOv("introOv");menuButtons();
+  const d=DISC[id];
+  setStatus(d.icon+" "+d.name);
+  const rec=save.records[id]!=null?fmt(id,save.records[id]):"ще немає";
+  $("introOv").innerHTML=
+    '<div class="laurel">🌿 '+d.icon+' 🌿</div><h2>'+d.name+'</h2>'+
+    '<div class="sub">'+HOW[id]+'</div>'+
+    '<div class="panel"><h3>Суперники</h3><div style="text-align:center;font-size:14px;line-height:1.7">'+
+    RIVALS.map(r=>r.emoji+" "+r.name).join(" · ")+
+    '</div><div style="text-align:center;color:#ffd94d;font-weight:800;margin-top:6px">🏆 Твій рекорд: '+rec+'</div></div>'+
+    '<div class="btnRow"><button class="bigBtn" id="startBtn">🔥 До старту!</button>'+
+    '<button class="ghostBtn" id="backBtn">← До дисциплін</button></div>';
+  $("startBtn").addEventListener("click",()=>{ensureAudio();startDisc(id);});
+  $("backBtn").addEventListener("click",()=>renderMenu());
+}
+function makeRivals(id){
+  return RIVALS.map(r=>({name:r.name,emoji:r.emoji,value:rivalResult(id,r,Math.random)}));
+}
+function startDisc(id){
+  showOv(null);
+  G=IMPL[id]();
+  G.discId=id;G.rivalRows=makeRivals(id);G.finished=false;
+  setButtons(G.buttons);
+  setStatus(DISC[id].icon+" "+DISC[id].name);
+}
+function finishDisc(id,value,rivalRows){
+  const rows=sortResults([{name:"Ти",emoji:"⭐",value:value},...rivalRows],id)
+    .map((r,i)=>({name:r.name,emoji:r.emoji,value:r.value,place:i+1}));
+  save.tournament.results[id]=rows;
+  const me=rows.find(r=>r.name==="Ти");
+  let newRecord=false;
+  const better=DISC[id].better==="low"?value<(save.records[id]??Infinity):value>(save.records[id]??-Infinity);
+  if(better&&value>0){save.records[id]=value;newRecord=true;}
+  if(me.place<=3&&(!save.bestMedal[id]||me.place<save.bestMedal[id]))save.bestMedal[id]=me.place;
+  persist();updateTallyMini();
+  renderResults(id,rows,me,newRecord);
+}
+function podiumHTML(rows,valFn){
+  const order=[rows[1],rows[0],rows[2]];
+  return '<div class="podium">'+order.map(r=>{
+    if(!r)return '<div class="pod"></div>';
+    return '<div class="pod p'+r.place+'"><div class="who">'+r.emoji+'</div>'+
+      '<div class="pname">'+MEDALS[r.place-1]+" "+r.name+'</div>'+
+      '<div class="pval">'+valFn(r)+'</div><div class="block">'+r.place+'</div></div>';
+  }).join("")+"</div>";
+}
+function renderResults(id,rows,me,newRecord){
+  G=null;showOv("resultOv");menuButtons();
+  const d=DISC[id];
+  if(me.place<=3){sfx.fanfare();sfx.cheer();}else sfx.whistle();
+  setStatus(me.place<=3?MEDALS[me.place-1]+" "+d.name+": ти "+me.place+"-й!":d.icon+" "+d.name+": місце "+me.place);
+  const table=rows.map(r=>'<tr class="'+(r.name==="Ти"?"me":"")+'"><td>'+r.place+'. '+r.emoji+' '+r.name+
+    (r.place<=3?" "+MEDALS[r.place-1]:"")+'</td><td class="num">'+fmt(id,r.value)+'</td></tr>').join("");
+  const nxt=DISC_ORDER.find(x=>!save.tournament.results[x]);
+  $("resultOv").innerHTML=
+    '<div class="laurel">🌿 🔥 🌿</div><h2>'+d.icon+" "+d.name+" — церемонія</h2>"+
+    '<div class="sub">Твій результат: <b>'+fmt(id,me.value)+'</b> · місце '+me.place+
+    (newRecord?' · <span style="color:#ffd94d;font-weight:800">🏆 НОВИЙ РЕКОРД!</span>':"")+'</div>'+
+    podiumHTML(rows,r=>fmt(id,r.value))+
+    '<div class="panel"><table>'+table+'</table></div>'+
+    standingsTableHTML()+
+    '<div class="btnRow">'+
+    (nxt?'<button class="bigBtn" id="nextBtn">▶ Далі: '+DISC[nxt].icon+" "+DISC[nxt].name+'</button>'
+        :'<button class="bigBtn" id="finalBtn2">🏆 Підсумкова церемонія</button>')+
+    '<button class="ghostBtn" id="againBtn">↻ Ще раз цю дисципліну</button>'+
+    '<button class="ghostBtn" id="menuBtn">🏠 До дисциплін</button></div>'+
+    '<div class="note">Повтор дисципліни замінює її результат у заліку цієї олімпіади, рекорд лишається найкращий.</div>';
+  const nb=$("nextBtn");if(nb)nb.addEventListener("click",()=>renderIntro(nxt));
+  const fb=$("finalBtn2");if(fb)fb.addEventListener("click",()=>renderFinal());
+  $("againBtn").addEventListener("click",()=>renderIntro(id));
+  $("menuBtn").addEventListener("click",()=>renderMenu());
+}
+function renderFinal(){
+  G=null;showOv("finalOv");menuButtons();updateTallyMini();
+  const st=standings().map((r,i)=>Object.assign({},r,{place:i+1}));
+  const me=st.find(r=>r.name==="Ти");
+  sfx.fanfare();sfx.cheer();
+  setStatus("🏆 Підсумкова церемонія: ти "+me.place+"-й у заліку");
+  $("finalOv").innerHTML=
+    '<div class="laurel">🌿 🔥 🌿</div><h2>🏆 ПІДСУМКОВА ЦЕРЕМОНІЯ</h2>'+
+    '<div class="sub">Олімпіаду завершено: усі 7 дисциплін зіграно.<br>Твій залік: 🥇 '+me.g+' · 🥈 '+me.s+' · 🥉 '+me.b+
+    ' — місце <b>'+me.place+'</b> серед восьми спортсменів.</div>'+
+    podiumHTML(st,r=>"🥇"+r.g+" 🥈"+r.s+" 🥉"+r.b)+
+    standingsTableHTML()+
+    '<div class="btnRow"><button class="bigBtn" id="newBtn2">🔄 Нова олімпіада</button>'+
+    '<button class="ghostBtn" id="menuBtn2">🏠 До дисциплін</button></div>'+
+    '<div class="note">Рекорди дисциплін зберігаються й у новій олімпіаді — спробуй їх побити.</div>';
+  $("newBtn2").addEventListener("click",()=>newOlympiad());
+  $("menuBtn2").addEventListener("click",()=>renderMenu());
+}
+
+/* ============ МАЛЮВАННЯ: спільне ============ */
+function crowd(ctx2,y0,h){
+  const cols=["#ffd94d","#ff8a8a","#8ac6ff","#b6ffb6","#ffffff","#ffb3e2"];
+  for(let i=0;i<260;i++){
+    const x=(i*73)%960,y=y0+((i*37)%Math.max(10,h-8));
+    ctx2.fillStyle=cols[i%cols.length];ctx2.globalAlpha=0.75;
+    ctx2.beginPath();ctx2.arc(x,y,3.2,0,7);ctx2.fill();
+  }
+  ctx2.globalAlpha=1;
+}
+function stadiumBg(top,ground,groundY){
+  const gr=ctx.createLinearGradient(0,0,0,540);
+  gr.addColorStop(0,top);gr.addColorStop(1,"#cfe8ff");
+  ctx.fillStyle=gr;ctx.fillRect(0,0,960,540);
+  ctx.fillStyle="#2c3d80";ctx.fillRect(0,54,960,86);
+  crowd(ctx,60,76);
+  ctx.fillStyle="#ffd94d";ctx.font="800 17px system-ui";ctx.textAlign="center";
+  ctx.fillText("🌿 ANCHAK GAMES · ОЛІМПІЙСЬКІ ІГРИ 🔥",480,44);
+  ctx.fillStyle=ground;ctx.fillRect(0,groundY,960,540-groundY);
+}
+function bigText(t,y,size,color){
+  ctx.font="900 "+(size||34)+"px system-ui";ctx.textAlign="center";
+  ctx.lineWidth=6;ctx.strokeStyle="rgba(0,0,40,0.55)";
+  ctx.strokeText(t,480,y);ctx.fillStyle=color||"#fff";ctx.fillText(t,480,y);
+}
+function hudText(t,x,y,align,size,color){
+  ctx.font="800 "+(size||19)+"px system-ui";ctx.textAlign=align||"left";
+  ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,40,0.5)";ctx.strokeText(t,x,y);
+  ctx.fillStyle=color||"#fff";ctx.fillText(t,x,y);
+}
+function athlete(emoji,x,y,size,flip,rot){
+  ctx.save();ctx.translate(x,y);
+  if(rot)ctx.rotate(rot);
+  if(flip)ctx.scale(-1,1);
+  ctx.font=(size||38)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(emoji,0,0);ctx.restore();ctx.textBaseline="alphabetic";
+}
+function meter(x,y,w,h,frac,color,label){
+  ctx.fillStyle="rgba(0,0,30,0.55)";ctx.fillRect(x-2,y-2,w+4,h+4);
+  ctx.fillStyle="#334";ctx.fillRect(x,y,w,h);
+  ctx.fillStyle=color;ctx.fillRect(x,y,w*clamp(frac,0,1),h);
+  if(label)hudText(label,x+w/2,y+h+17,"center",14,"#ffe9a8");
+}
+function tickDone(g,dt){
+  if(g.phase!=="done")return false;
+  g.doneT-=dt;
+  if(g.doneT<=0&&!g.finished){g.finished=true;finishDisc(g.discId,g.finalValue,g.rivalRows);}
+  return true;
+}
+function donePress(g,action){
+  if(g.phase==="done"&&(action==="act"||action==="alt"))g.doneT=Math.min(g.doneT,0.01);
+}
+function startSequence(){
+  return {phase:"set",phaseT:1.0,penalty:0,t:0};
+}
+function tickStart(g,dt){
+  if(g.phase==="set"){g.phaseT-=dt;if(g.phaseT<=0){g.phase="attention";g.phaseT=0.8+Math.random()*1.1;setStatus("Увага…");}}
+  else if(g.phase==="attention"){g.phaseT-=dt;if(g.phaseT<=0){g.phase="go";g.t=0;sfx.start();setStatus("🔥 СТАРТ!");}}
+}
+function falseStart(g){
+  g.penalty+=0.25;sfx.bad();
+  setStatus("⚠️ Фальстарт! +0,25 с (уже +"+g.penalty.toFixed(2).replace(".",",")+" с)");
+}
+function rivalProgress(t,total){const p=clamp(t/total,0,1);return 1-Math.pow(1-p,1.35);}
+
+/* ============ ДИСЦИПЛІНИ ============ */
+const IMPL={
+/* ---- БІГ 100 м ---- */
+run(){
+  const g=Object.assign(startSequence(),{
+    buttons:[{action:"left",label:"◀",sub:"Ліва нога · A",side:"L"},
+             {action:"right",label:"▶",sub:"Права нога · D",side:"R"}],
+    st:{x:0,v:0,t:0,lastSide:""},banner:""
+  });
+  g.press=(a,down)=>{
+    if(!down)return;donePress(g,a);
+    if(a!=="left"&&a!=="right")return;
+    if(g.phase==="set"||g.phase==="attention"){falseStart(g);return;}
+    if(g.phase!=="go")return;
+    runTap(g.st,a);tone(a==="left"?520:620,0.05,"triangle",0.04);
+  };
+  g.update=dt=>{
+    if(tickDone(g,dt))return;
+    tickStart(g,dt);
+    if(g.phase==="go"){
+      g.t+=dt;runStep(g.st,dt);
+      if(g.st.x>=100){g.phase="done";g.doneT=1.6;g.finalValue=g.t+g.penalty;
+        g.banner="🏁 "+fmt("run",g.finalValue);sfx.cheer();}
+    }
+  };
+  g.draw=()=>{
+    stadiumBg("#7db9f2","#c9553e",150);
+    const view=58,scale=960/view;
+    const cam=clamp(g.st.x-16,0,100-view+8);
+    const lanes=[...g.rivalRows.slice(0,3),{name:"Ти",emoji:"⭐"},...g.rivalRows.slice(3)];
+    for(let i=0;i<8;i++){
+      const y=185+i*42;
+      ctx.strokeStyle="rgba(255,255,255,0.75)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(0,y+20);ctx.lineTo(960,y+20);ctx.stroke();
+      const L=lanes[i];
+      const x=L.name==="Ти"?g.st.x:100*rivalProgress(g.t,L.value);
+      athlete(L.emoji,(x-cam)*scale,y,36,false,0);
+      hudText(L.name,8,y-14,"left",13,L.name==="Ти"?"#ffe97a":"#fff");
+    }
+    for(let m=0;m<=100;m+=10){
+      const x=(m-cam)*scale;if(x<-30||x>990)continue;
+      ctx.fillStyle=m===100?"#fff":"rgba(255,255,255,0.5)";ctx.fillRect(x,150,m===100?7:3,390);
+      hudText(m+" м",x,168,"center",13,"#fff");
+    }
+    hudText("⏱ "+(g.t+g.penalty).toFixed(2).replace(".",",")+" с",16,175,"left",21,"#ffe97a");
+    hudText("Швидкість: "+Math.round(g.st.v*3.6)+" км/год",944,175,"right",17);
+    if(g.phase==="set")bigText("На старт…",300,40);
+    if(g.phase==="attention")bigText("Увага…",300,40,"#ffd94d");
+    if(g.phase==="done")bigText(g.banner,300,44,"#ffe97a");
+    if(g.penalty>0)hudText("Фальстарт: +"+g.penalty.toFixed(2).replace(".",",")+" с",480,175,"center",16,"#ffb3b3");
+  };
+  return g;
+},
+/* ---- СТРИБКИ У ДОВЖИНУ ---- */
+jump(){
+  const g={phase:"run",attempt:1,results:[],x:0,v:0,t:0,flyT:0,jumpX:0,dist:0,banner:"",
+    buttons:[{action:"act",label:"🦘",sub:"Стрибок · Пробіл",side:"L"},
+             {action:"right",label:"▶",sub:"Розбіг · D",side:"R"}]};
+  const reset=()=>{g.phase="run";g.x=0;g.v=0;g.t=0;g.banner="";
+    setStatus("🦘 Спроба "+g.attempt+"/3: розганяйся ▶, стрибай біля планки");};
+  const land=(dist,foul)=>{
+    g.dist=dist;g.results.push(foul?0:dist);g.phase="show";
+    g.banner=foul?"🚩 Заступ! Спроба згоріла":"🦘 "+fmt("jump",dist);
+    if(foul)sfx.bad();else{sfx.good();sfx.splash(false);}
+    setStatus(g.banner+" · тисни ДІЮ далі");
+  };
+  g.press=(a,down)=>{
+    if(!down)return;donePress(g,a);
+    if(g.phase==="run"){
+      if(a==="right"){g.v+=2.9*(1-g.v/11.0);tone(560,0.05,"triangle",0.04);}
+      else if(a==="act"||a==="up"||a==="alt"){
+        if(g.x<8){setStatus("Спершу розженися ▶");return;}
+        g.jumpX=g.x;g.flyT=0;g.phase="fly";
+        const err=g.x-40;g.pendingDist=jumpDistance(g.v,err);g.pendingFoul=err>0;
+        tone(700,0.12,"triangle",0.08);
+      }
+    }else if(g.phase==="show"&&(a==="act"||a==="alt"||a==="right")){
+      if(g.attempt>=3){
+        g.phase="done";g.doneT=1.2;g.finalValue=Math.max(...g.results);
+        g.banner="Найкраща: "+fmt("jump",g.finalValue);
+      }else{g.attempt++;reset();}
+    }
+  };
+  g.update=dt=>{
+    if(tickDone(g,dt))return;
+    if(g.phase==="run"){
+      if(g.x>35.5)dt*=0.55; /* чесне уповільнення біля планки, щоб встигнути відштовхнутись */
+      g.t+=dt;g.v-=(0.14*g.v+0.009*g.v*g.v)*dt;if(g.v<0)g.v=0;g.x+=g.v*dt;
+      if(g.x>40.25)land(0,true);
+      else if(g.t>12)land(0,true);
+    }else if(g.phase==="fly"){
+      g.flyT+=dt/1.05;
+      if(g.flyT>=1)land(g.pendingDist,g.pendingFoul);
+    }
+  };
+  g.draw=()=>{
+    stadiumBg("#7db9f2","#58a65c",150);
+    const view=50,scale=960/view;
+    const focus=g.phase==="fly"?g.jumpX+g.pendingDist*g.flyT:g.x;
+    const cam=clamp(focus-18,0,52-view+6);
+    const X=m=>(m-cam)*scale;
+    ctx.fillStyle="#c9553e";ctx.fillRect(0,420,960,54);           /* доріжка */
+    ctx.fillStyle="#f2d492";ctx.fillRect(X(40),408,X(49.5)-X(40),84); /* яма */
+    ctx.fillStyle="rgba(55,214,122,0.5)";ctx.fillRect(X(39),414,X(40)-X(39),66); /* зона відштовхування */
+    ctx.fillStyle="#fff";ctx.fillRect(X(39.8),414,Math.max(4,X(40)-X(39.8)),66); /* планка */
+    ctx.fillStyle="#e33";ctx.fillRect(X(40),414,4,66);
+    hudText("планка",X(40),404,"center",14,"#ffe97a");
+    for(let m=0;m<=48;m+=5){const x=X(m);if(x<-20||x>980)continue;
+      ctx.fillStyle="rgba(255,255,255,0.55)";ctx.fillRect(x,420,2,54);
+      hudText(m+"",x,492,"center",13);}
+    let ax=g.x,ay=398;
+    if(g.phase==="fly"){ax=g.jumpX+g.pendingDist*g.flyT;ay=398-Math.sin(g.flyT*Math.PI)*130;}
+    if(g.phase==="show"){ax=g.jumpX+(g.dist||0);ay=412;}
+    athlete("⭐",X(ax),ay,44,false,g.phase==="fly"?-0.4+g.flyT*0.8:0);
+    hudText("Спроба "+g.attempt+"/3 · швидкість "+Math.round(g.v*3.6)+" км/год",16,175,"left",18,"#ffe97a");
+    const res=g.results.map((r,i)=>(i+1)+": "+(r>0?fmt("jump",r):"🚩")).join("  ");
+    if(res)hudText(res,944,175,"right",16);
+    if(g.phase==="run"&&g.x>35.5)bigText("⏱ Планка близько — стрибай у зеленій зоні! 🦘",250,28,"#ffd94d");
+    if(g.banner)bigText(g.banner,300,38,"#ffe97a");
+  };
+  reset();return g;
+},
+/* ---- МЕТАННЯ СПИСА ---- */
+javelin(){
+  const g={phase:"angle",attempt:1,results:[],angle:36,power:0,powerDir:1,flyT:0,dist:0,banner:"",
+    buttons:[{action:"up",label:"▲",sub:"Кут + · W",side:"L"},
+             {action:"down",label:"▼",sub:"Кут − · S",side:"L"},
+             {action:"act",label:"🎯",sub:"ДІЯ · Пробіл",side:"R"}]};
+  const reset=()=>{g.phase="angle";g.angle=36;g.power=0;g.powerDir=1;g.banner="";
+    setStatus("🎯 Спроба "+g.attempt+"/3: обери кут ▲▼, підтвердь ДІЄЮ");};
+  g.press=(a,down)=>{
+    if(!down)return;donePress(g,a);
+    if(a!=="act"&&a!=="alt")return;
+    if(g.phase==="angle"){g.phase="power";sfx.click();
+      setStatus("💪 Зупини силу ДІЄЮ — чим повніша смуга, тим далі");}
+    else if(g.phase==="power"){
+      g.dist=javelinDistance(g.angle,g.power);g.phase="fly";g.flyT=0;
+      tone(500+g.power*500,0.2,"triangle",0.1);
+      setStatus("🎯 Кут "+Math.round(g.angle)+"°, сила "+Math.round(g.power*100)+"% — спис летить!");
+    }else if(g.phase==="show"){
+      if(g.attempt>=3){g.phase="done";g.doneT=1.2;g.finalValue=Math.max(...g.results);
+        g.banner="Найкраща: "+fmt("javelin",g.finalValue);}
+      else{g.attempt++;reset();}
+    }
+  };
+  g.update=dt=>{
+    if(tickDone(g,dt))return;
+    if(g.phase==="angle"){
+      if(held.has("up")||held.has("right"))g.angle+=42*dt;
+      if(held.has("down")||held.has("left"))g.angle-=42*dt;
+      g.angle=clamp(g.angle,10,65);
+    }else if(g.phase==="power"){
+      g.power+=g.powerDir*1.5*dt;
+      if(g.power>=1){g.power=1;g.powerDir=-1;}
+      if(g.power<=0){g.power=0;g.powerDir=1;}
+    }else if(g.phase==="fly"){
+      g.flyT+=dt/1.7;
+      if(g.flyT>=1){g.phase="show";g.results.push(g.dist);
+        g.banner="🎯 "+fmt("javelin",g.dist);sfx.thud();sfx.good();
+        setStatus(g.banner+" · тисни ДІЮ далі");}
+    }
+  };
+  g.draw=()=>{
+    stadiumBg("#7db9f2","#58a65c",150);
+    const view=95,scale=960/view;
+    const focus=g.phase==="fly"||g.phase==="show"?g.dist*(g.phase==="fly"?g.flyT:1):0;
+    const cam=clamp(focus-22,0,view-58);
+    const X=m=>(m-cam)*scale;
+    ctx.fillStyle="#c9553e";ctx.fillRect(0,430,X(2),44);
+    for(let m=0;m<=90;m+=10){const x=X(m);if(x<-20||x>980)continue;
+      ctx.fillStyle="rgba(255,255,255,0.6)";ctx.fillRect(x,430,2,70);
+      hudText(m+" м",x,522,"center",13);}
+    athlete("⭐",X(0),402,46,false,0);
+    if(g.phase==="angle"||g.phase==="power"){
+      const a=g.angle*Math.PI/180,x0=X(0.6),y0=385;
+      ctx.strokeStyle="#ffe97a";ctx.lineWidth=4;ctx.setLineDash([8,7]);
+      ctx.beginPath();ctx.moveTo(x0,y0);
+      ctx.lineTo(x0+Math.cos(a)*170,y0-Math.sin(a)*170);ctx.stroke();ctx.setLineDash([]);
+      hudText("Кут: "+Math.round(g.angle)+"°",480,205,"center",26,"#ffe97a");
+    }
+    if(g.phase==="power")meter(280,235,400,26,g.power,g.power>0.85?"#37d67a":"#ffd94d","СИЛА "+Math.round(g.power*100)+"%");
+    if(g.phase==="fly"||g.phase==="show"){
+      const p=g.phase==="fly"?g.flyT:1;
+      const jx=X(g.dist*p),jy=430-Math.sin(p*Math.PI)*(120+g.dist*1.1);
+      ctx.save();ctx.translate(jx,jy);ctx.rotate((0.5-p)*1.1);
+      ctx.strokeStyle="#8a5a2b";ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(34,0);ctx.stroke();
+      ctx.fillStyle="#dfe6f2";ctx.beginPath();ctx.moveTo(34,0);ctx.lineTo(22,-5);ctx.lineTo(22,5);ctx.fill();
+      ctx.restore();
+      if(g.phase==="show"){ctx.fillStyle="#e33";ctx.fillRect(jx-2,400,4,34);
+        hudText(fmt("javelin",g.dist),jx,392,"center",19,"#ffe97a");}
+    }
+    hudText("Спроба "+g.attempt+"/3",16,175,"left",18,"#ffe97a");
+    const res=g.results.map((r,i)=>(i+1)+": "+fmt("javelin",r)).join("  ");
+    if(res)hudText(res,944,175,"right",16);
+    if(g.banner)bigText(g.banner,300,38,"#ffe97a");
+  };
+  reset();return g;
+},
+/* ---- ПЛАВАННЯ 50 м ---- */
+swim(){
+  const g=Object.assign(startSequence(),{
+    buttons:[{action:"up",label:"🌬",sub:"Вдих · W/K",side:"L"},
+             {action:"act",label:"🏊",sub:"Гребок · Пробіл",side:"R"}],
+    x:0,v:0,o2:100,lastQ:0.4,lastStroke:-9,markerT:0,nextBreath:6,breathUntil:-1,breathDone:true,feedback:"",banner:""
+  });
+  g.press=(a,down)=>{
+    if(!down)return;donePress(g,a);
+    if(g.phase==="set"||g.phase==="attention"){
+      if(a==="act"||a==="up"||a==="alt")falseStart(g);return;
+    }
+    if(g.phase!=="go")return;
+    if(a==="act"){
+      if(g.t-g.lastStroke<0.5)return;
+      const pos=0.5-0.5*Math.cos(g.markerT*Math.PI*2/1.15);
+      g.lastQ=clamp(1-Math.abs(pos-0.5)*2.1,0,1);
+      g.lastStroke=g.t;
+      g.feedback=g.lastQ>0.82?"🌊 Чудовий гребок!":g.lastQ>0.55?"Добрий гребок":"Слабкий гребок";
+      noiseSnd(0.18,0.05,1000);
+    }else if(a==="up"||a==="alt"){
+      if(!g.breathDone&&g.t<=g.breathUntil){
+        g.breathDone=true;g.o2=Math.min(100,g.o2+58);sfx.good();
+        setStatus("🌬 Вдих вчасно! Кисень "+Math.round(g.o2)+"%");
+      }else{
+        g.v*=0.9;sfx.bad();
+        setStatus("🌬 Вдих не вчасно — голова вгорі гальмує");
+      }
+    }
+  };
+  g.update=dt=>{
+    if(tickDone(g,dt))return;
+    tickStart(g,dt);
+    if(g.phase!=="go")return;
+    g.t+=dt;g.markerT+=dt;
+    g.o2=Math.max(0,g.o2-4.2*dt);
+    if(g.t>=g.nextBreath&&g.breathDone){
+      g.breathDone=false;g.breathUntil=g.t+1.8;g.nextBreath+=6;
+      setStatus("🌬 ВДИХНИ зараз! (W / кнопка зліва)");
+      tone(990,0.15,"triangle",0.09);
+    }
+    if(!g.breathDone&&g.t>g.breathUntil){
+      g.breathDone=true;sfx.bad();
+      setStatus("😮‍💨 Пропустив вдих — кисень падає, швидкість просідає");
+    }
+    const target=swimSpeed(g.lastQ,g.o2)*((g.t-g.lastStroke)<0.85?1:0.72);
+    g.v+=(target-g.v)*Math.min(1,dt*2.2);
+    g.x+=g.v*dt;
+    if(g.x>=50){g.phase="done";g.doneT=1.6;g.finalValue=g.t+g.penalty;
+      g.banner="🏁 "+fmt("swim",g.finalValue);sfx.cheer();sfx.splash(true);}
+  };
+  g.draw=()=>{
+    stadiumBg("#7db9f2","#1b7fc1",150);
+    const scale=960/56,X=m=>30+m*scale*0.94;
+    const lanes=[...g.rivalRows.slice(0,3),{name:"Ти",emoji:"⭐"},...g.rivalRows.slice(3)];
+    for(let i=0;i<8;i++){
+      const y=185+i*40;
+      ctx.strokeStyle="rgba(255,255,255,0.8)";ctx.lineWidth=2;ctx.setLineDash([10,8]);
+      ctx.beginPath();ctx.moveTo(0,y+18);ctx.lineTo(960,y+18);ctx.stroke();ctx.setLineDash([]);
+      const L=lanes[i];
+      const x=L.name==="Ти"?g.x:50*rivalProgress(g.t,L.value);
+      athlete(L.emoji,X(x),y,32,false,0);
+      hudText(L.name,8,y-13,"left",13,L.name==="Ти"?"#ffe97a":"#fff");
+    }
+    ctx.fillStyle="#fff";ctx.fillRect(X(50),150,6,360);
+    hudText("фініш 50 м",X(50),168,"center",13);
+    hudText("⏱ "+(g.t+g.penalty).toFixed(2).replace(".",",")+" с",16,175,"left",21,"#ffe97a");
+    /* мітка ритму гребка */
+    const pos=0.5-0.5*Math.cos(g.markerT*Math.PI*2/1.15);
+    ctx.fillStyle="rgba(0,0,30,0.55)";ctx.fillRect(228,498,504,24);
+    ctx.fillStyle="#2a4a7d";ctx.fillRect(230,500,500,20);
+    ctx.fillStyle="#37d67a";ctx.fillRect(230+500*0.38,500,500*0.24,20);
+    ctx.fillStyle="#ffe97a";ctx.fillRect(230+500*pos-3,496,6,28);
+    hudText("гребок у зеленому центрі",480,492,"center",13,"#cfe8ff");
+    meter(760,498,170,16,g.o2/100,g.o2<30?"#ff5a5a":"#5ac8ff","кисень "+Math.round(g.o2)+"%");
+    if(!g.breathDone)bigText("🌬 ВДИХ!",255,38,"#aee6ff");
+    else if(g.feedback)hudText(g.feedback,480,205,"center",17,"#ffe9a8");
+    if(g.phase==="set")bigText("На старт…",300,40);
+    if(g.phase==="attention")bigText("Увага…",300,40,"#ffd94d");
+    if(g.phase==="done")bigText(g.banner,300,44,"#ffe97a");
+  };
+  return g;
+},
+/* ---- ВАЖКА АТЛЕТИКА ---- */
+lift(){
+  const g={phase:"choose",attempt:1,results:[],weight:110,p:0,liftT:0,m:0,vel:0,balT:0,adjT:0,banner:"",
+    buttons:[{action:"left",label:"◀",sub:"Менше/баланс · A",side:"L"},
+             {action:"right",label:"▶",sub:"Більше/баланс · D",side:"R"},
+             {action:"act",label:"🏋️",sub:"ДІЯ · Пробіл",side:"R"}]};
+  const reset=()=>{g.phase="choose";g.p=0;g.banner="";
+    setStatus("🏋️ Спроба "+g.attempt+"/3: обери вагу ◀▶, підтвердь ДІЄЮ");};
+  const attemptDone=(ok)=>{
+    g.results.push(ok?g.weight:0);g.phase="show";
+    g.banner=ok?"🏋️ "+fmt("lift",g.weight)+" — зараховано!":"💥 "+fmt("lift",g.weight)+" — штанга впала";
+    if(ok){sfx.good();sfx.cheer();}else{sfx.thud();sfx.bad();}
+    setStatus(g.banner+" · тисни ДІЮ далі");
+  };
+  g.press=(a,down)=>{
+    if(!down)return;donePress(g,a);
+    if(g.phase==="choose"){
+      if(a==="left")g.weight=clamp(g.weight-2.5,60,180);
+      if(a==="right")g.weight=clamp(g.weight+2.5,60,180);
+      if(a==="act"||a==="alt"){g.phase="lift";g.p=0;g.liftT=6;sfx.click();
+        setStatus("💪 Тисни ДІЮ швидко — підніми "+fmt("lift",g.weight)+" за 6 секунд!");}
+    }else if(g.phase==="lift"&&(a==="act"||a==="alt")){
+      g.p+=14/g.weight;tone(300+g.p*300,0.06,"triangle",0.05);
+      if(g.p>=1){g.phase="balance";g.balT=2.5;g.m=0;g.vel=0;
+        setStatus("⚖️ Утримай баланс ◀▶, поки мине таймер!");sfx.good();}
+    }else if(g.phase==="show"&&(a==="act"||a==="alt")){
+      if(g.attempt>=3){g.phase="done";g.doneT=1.2;g.finalValue=Math.max(...g.results);
+        g.banner="Найкраща: "+fmt("lift",g.finalValue);}
+      else{g.attempt++;reset();}
+    }
+  };
+  g.update=dt=>{
+    if(tickDone(g,dt))return;
+    if(g.phase==="choose"){
+      g.adjT-=dt;
+      if(g.adjT<=0&&(held.has("left")||held.has("right"))){
+        g.weight=clamp(g.weight+(held.has("right")?2.5:-2.5),60,180);g.adjT=0.16;
+      }
+    }else if(g.phase==="lift"){
+      g.liftT-=dt;
+      g.p-=dt*(0.02+g.weight*0.00175);
+      if(g.p<0)g.p=0;
+      if(g.liftT<=0)attemptDone(false);
+    }else if(g.phase==="balance"){
+      g.balT-=dt;
+      const drift=Math.sin(performance.now()/430)*(0.55+Math.max(0,g.weight-90)*0.011);
+      let acc=drift;
+      if(held.has("left"))acc-=2.4;
+      if(held.has("right"))acc+=2.4;
+      g.vel+=acc*dt;g.vel*=Math.exp(-1.1*dt);g.m+=g.vel*dt;
+      if(Math.abs(g.m)>=1)attemptDone(false);
+      else if(g.balT<=0)attemptDone(true);
+    }
+  };
+  g.draw=()=>{
+    stadiumBg("#8a7bd8","#6b4a2f",150);
+    ctx.fillStyle="#8a5a2b";ctx.fillRect(300,448,360,26); /* поміст */
+    const barY=g.phase==="choose"?430:430-clamp(g.p,0,1)*185;
+    const fallen=g.phase==="show"&&g.results[g.results.length-1]===0;
+    athlete("⭐",480,fallen?415:398,54,false,0);
+    const plates=2+Math.round((g.weight-60)/22);
+    ctx.strokeStyle="#dfe6f2";ctx.lineWidth=7;
+    ctx.beginPath();ctx.moveTo(480-70-plates*16,fallen?452:barY);ctx.lineTo(480+70+plates*16,fallen?452:barY);ctx.stroke();
+    for(let i=0;i<plates;i++){
+      ctx.fillStyle=["#e33","#37d67a","#3a7bd5","#ffd94d","#b06ae0","#ff8a3d"][i%6];
+      const w=13,h=64-i*5;
+      ctx.fillRect(480-70-(i+1)*16, (fallen?452:barY)-h/2, w,h);
+      ctx.fillRect(480+70+i*16+3, (fallen?452:barY)-h/2, w,h);
+    }
+    bigText(fmt("lift",g.weight),225,40,"#ffe97a");
+    hudText("Спроба "+g.attempt+"/3",16,175,"left",18,"#ffe97a");
+    const res=g.results.map((r,i)=>(i+1)+": "+(r>0?fmt("lift",r):"💥")).join("  ");
+    if(res)hudText(res,944,175,"right",16);
+    if(g.phase==="choose")hudText("◀ ▶ вага · ДІЯ — піднімати",480,272,"center",19);
+    if(g.phase==="lift"){
+      meter(280,255,400,24,g.p,"#37d67a","висота штанги");
+      hudText("⏱ "+Math.max(0,g.liftT).toFixed(1).replace(".",",")+" с",480,312,"center",20,g.liftT<2?"#ffb3b3":"#fff");
+    }
+    if(g.phase==="balance"){
+      ctx.fillStyle="rgba(0,0,30,0.55)";ctx.fillRect(278,248,404,30);
+      ctx.fillStyle="#37d67a";ctx.fillRect(480-90,252,180,22);
+      ctx.fillStyle="#ff5a5a";ctx.fillRect(282,252,60,22);ctx.fillRect(618,252,60,22);
+      ctx.fillStyle="#ffe97a";ctx.fillRect(480+g.m*198-4,246,8,34);
+      hudText("баланс · лишилось "+Math.max(0,g.balT).toFixed(1).replace(".",",")+" с",480,302,"center",17,"#ffe9a8");
+    }
+    if(g.banner)bigText(g.banner,345,34,"#ffe97a");
+  };
+  reset();return g;
+},
+/* ---- СТРІЛЬБА З ЛУКА ---- */
+archery(){
+  const CX=560,CY=330,R=105;
+  const g={phase:"aim",arrow:1,scores:[],impacts:[],wind:0,aim:{x:CX,y:CY},aimT:0,flyT:0,pending:null,banner:"",
+    buttons:[{action:"up",label:"▲",sub:"W",side:"L"},
+             {action:"down",label:"▼",sub:"S",side:"L"},
+             {action:"left",label:"◀",sub:"A",side:"R"},
+             {action:"right",label:"▶",sub:"D",side:"R"},
+             {action:"act",label:"🏹",sub:"Постріл · Пробіл",side:"R"}]};
+  const newArrow=()=>{
+    g.phase="aim";g.aimT=0;
+    g.wind=Math.round((Math.random()*2-1)*3);
+    g.aim={x:CX+(Math.random()*2-1)*70,y:CY+(Math.random()*2-1)*70};
+    g.banner="";
+    setStatus("🏹 Стріла "+g.arrow+"/6 · вітер "+(g.wind===0?"штиль":(g.wind>0?"→ ":"← ")+Math.abs(g.wind)+" м/с")+" — цілься з поправкою");
+  };
+  const crosshair=()=>{
+    const amp=5+Math.min(22,g.aimT*3);
+    return {x:g.aim.x+Math.sin(g.aimT*2.1)*amp,y:g.aim.y+Math.cos(g.aimT*1.7)*amp};
+  };
+  g.press=(a,down)=>{
+    if(!down)return;donePress(g,a);
+    if(g.phase!=="aim"||(a!=="act"&&a!=="alt"))return;
+    const c=crosshair();
+    const ix=c.x+g.wind*10+gauss(Math.random)*4;
+    const iy=c.y+gauss(Math.random)*4;
+    const distPx=Math.hypot(ix-CX,iy-CY)*(90/R);
+    g.pending={x:ix,y:iy,score:arrowScore(distPx)};
+    g.phase="fly";g.flyT=0;tone(900,0.1,"triangle",0.07);noiseSnd(0.15,0.05,1800);
+  };
+  g.update=dt=>{
+    if(tickDone(g,dt))return;
+    if(g.phase==="aim"){
+      g.aimT+=dt;
+      const sp=165*dt;
+      if(held.has("left"))g.aim.x-=sp;
+      if(held.has("right"))g.aim.x+=sp;
+      if(held.has("up"))g.aim.y-=sp;
+      if(held.has("down"))g.aim.y+=sp;
+      g.aim.x=clamp(g.aim.x,CX-R-70,CX+R+70);
+      g.aim.y=clamp(g.aim.y,CY-R-60,CY+R+60);
+    }else if(g.phase==="fly"){
+      g.flyT+=dt/0.4;
+      if(g.flyT>=1){
+        g.impacts.push(g.pending);g.scores.push(g.pending.score);
+        g.banner=g.pending.score===10?"🎯 ДЕСЯТКА!":g.pending.score===0?"💨 Повз мішень":"🏹 "+g.pending.score+" оч.";
+        if(g.pending.score>=9)sfx.good();else if(g.pending.score===0)sfx.bad();else sfx.thud();
+        if(g.arrow>=6){
+          g.phase="done";g.doneT=1.6;
+          g.finalValue=g.scores.reduce((a,b)=>a+b,0);
+          g.banner="Разом: "+g.finalValue+" оч.";
+        }else{g.arrow++;g.phase="show";g.showT=0.9;
+          setStatus(g.banner+" · разом "+g.scores.reduce((a,b)=>a+b,0)+" оч.");}
+      }
+    }else if(g.phase==="show"){
+      g.showT-=dt;if(g.showT<=0)newArrow();
+    }
+  };
+  g.draw=()=>{
+    stadiumBg("#7db9f2","#58a65c",150);
+    athlete("⭐",120,400,54,false,0);
+    hudText("Ти",120,448,"center",15,"#ffe97a");
+    const rings=["#ffffff","#222222","#3a7bd5","#e33","#ffd94d"];
+    for(let i=4;i>=0;i--){
+      ctx.fillStyle=rings[i];ctx.beginPath();
+      ctx.arc(CX,CY,R*(i+1)/5,0,7);ctx.fill();
+      ctx.strokeStyle="rgba(0,0,0,0.35)";ctx.lineWidth=1.5;ctx.stroke();
+    }
+    ctx.fillStyle="#e8a91c";ctx.beginPath();ctx.arc(CX,CY,5,0,7);ctx.fill();
+    g.impacts.forEach(im=>{
+      ctx.fillStyle="#231a00";ctx.beginPath();ctx.arc(im.x,im.y,5,0,7);ctx.fill();
+      ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+      hudText(im.score+"",im.x+13,im.y+5,"left",15,"#ffe97a");
+    });
+    if(g.phase==="fly"&&g.pending){
+      const p=g.flyT,x=150+(g.pending.x-150)*p,y=385+(g.pending.y-385)*p-Math.sin(p*Math.PI)*26;
+      ctx.strokeStyle="#8a5a2b";ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(x-26,y+4);ctx.lineTo(x,y);ctx.stroke();
+    }
+    if(g.phase==="aim"){
+      const c=crosshair();
+      ctx.strokeStyle="#ff3b6b";ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(c.x,c.y,15,0,7);ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(c.x-23,c.y);ctx.lineTo(c.x-8,c.y);ctx.moveTo(c.x+8,c.y);ctx.lineTo(c.x+23,c.y);
+      ctx.moveTo(c.x,c.y-23);ctx.lineTo(c.x,c.y-8);ctx.moveTo(c.x,c.y+8);ctx.lineTo(c.x,c.y+23);
+      ctx.stroke();
+    }
+    hudText("Стріла "+Math.min(g.arrow,6)+"/6 · разом "+g.scores.reduce((a,b)=>a+b,0)+" оч.",16,175,"left",19,"#ffe97a");
+    hudText("Вітер: "+(g.wind===0?"штиль":(g.wind>0?"→".repeat(g.wind):"←".repeat(-g.wind))+" "+Math.abs(g.wind)+" м/с"),
+      944,175,"right",18,"#aee6ff");
+    if(g.scores.length)hudText("Стріли: "+g.scores.join(" · "),480,505,"center",17,"#ffe9a8");
+    if(g.banner)bigText(g.banner,215,36,"#ffe97a");
+  };
+  newArrow();return g;
+},
+/* ---- СТРИБКИ У ВОДУ ---- */
+dive(){
+  const DIRS=["left","right","up","down"],ARROW={left:"◀",right:"▶",up:"▲",down:"▼"};
+  const g={phase:"ready",diveN:1,scores:[],combo:[],idx:0,correct:0,mistakes:0,t:0,banner:"",splash:0,
+    buttons:[{action:"left",label:"◀",sub:"A",side:"L"},
+             {action:"right",label:"▶",sub:"D",side:"L"},
+             {action:"up",label:"▲",sub:"W",side:"R"},
+             {action:"down",label:"▼",sub:"S",side:"R"},
+             {action:"act",label:"🤸",sub:"Стрибок/вхід · Пробіл",side:"R"}]};
+  const FLIGHT=2.4;
+  const reset=()=>{
+    g.phase="ready";g.idx=0;g.correct=0;g.mistakes=0;g.t=0;g.banner="";g.splash=0;
+    g.combo=Array.from({length:4},()=>DIRS[Math.floor(Math.random()*4)]);
+    setStatus("🤸 Стрибок "+g.diveN+"/2: комбінація "+g.combo.map(d=>ARROW[d]).join(" ")+" — тисни ДІЮ для стрибка");
+  };
+  const enterWater=(entryErr)=>{
+    const score=diveScore(g.correct,4,g.mistakes,entryErr);
+    g.scores.push(score);g.phase="show";g.splash=0.4+entryErr*1.6;
+    g.banner="🤸 "+score.toFixed(1).replace(".",",")+" оч."+(entryErr<0.15?" · чистий вхід! 🌊":entryErr>0.6?" · великий сплеск 💦":"");
+    sfx.splash(entryErr>0.5);
+    if(entryErr<0.2)sfx.good();
+    setStatus(g.banner+" · обертів "+g.correct+"/4, помилок "+g.mistakes+" · тисни ДІЮ далі");
+  };
+  g.press=(a,down)=>{
+    if(!down)return;donePress(g,a);
+    if(g.phase==="ready"&&(a==="act"||a==="alt")){
+      g.phase="flight";g.t=0;tone(760,0.15,"triangle",0.09);
+      setStatus("🤸 Повторюй комбінацію у польоті!");
+    }else if(g.phase==="flight"){
+      if(DIRS.includes(a)&&g.idx<4){
+        if(a===g.combo[g.idx]){g.correct++;tone(700+g.correct*120,0.1,"triangle",0.09);}
+        else{g.mistakes++;sfx.bad();}
+        g.idx++;
+        if(g.idx>=4)setStatus("🌊 Готуйся: тисни ДІЮ точно при вході у воду!");
+      }else if(a==="act"||a==="alt"){
+        if(g.t>1.5)enterWater(clamp(Math.abs(g.t-FLIGHT)/0.9,0,1));
+        else setStatus("Зарано для входу — спершу оберти!");
+      }
+    }else if(g.phase==="show"&&(a==="act"||a==="alt")){
+      if(g.diveN>=2){
+        g.phase="done";g.doneT=1.4;
+        g.finalValue=g.scores.reduce((a,b)=>a+b,0);
+        g.banner="Разом: "+g.finalValue.toFixed(1).replace(".",",")+" оч.";
+      }else{g.diveN++;reset();}
+    }
+  };
+  g.update=dt=>{
+    if(tickDone(g,dt))return;
+    if(g.phase==="flight"){
+      g.t+=dt;
+      if(g.t>=FLIGHT+0.55)enterWater(clamp(0.55/0.9,0,1));
+    }
+  };
+  g.draw=()=>{
+    stadiumBg("#7db9f2","#1b7fc1",430);
+    ctx.fillStyle="#dfe6f2";ctx.fillRect(90,150,230,14);       /* трамплін */
+    ctx.fillStyle="#8a97b5";ctx.fillRect(90,164,26,266);
+    ctx.strokeStyle="rgba(255,255,255,0.7)";ctx.lineWidth=3;
+    for(let i=0;i<5;i++){ctx.beginPath();
+      ctx.moveTo(60+i*190,462+((i*29)%40));
+      ctx.quadraticCurveTo(110+i*190,450+((i*29)%40),160+i*190,462+((i*29)%40));ctx.stroke();}
+    let dx=300,dy=118,rot=0;
+    if(g.phase==="flight"||g.phase==="show"||g.phase==="done"){
+      const p=clamp(g.t/FLIGHT,0,1);
+      dx=310+330*p;dy=118+312*p*p-90*Math.sin(p*Math.PI);
+      rot=p*g.correct*1.7*Math.PI;
+      if(g.phase!=="flight"){dy=452;rot=0;}
+    }
+    if(g.phase==="show"||g.phase==="done"){
+      ctx.font=Math.round(30+g.splash*26)+"px system-ui";ctx.textAlign="center";
+      ctx.fillText("💦",640,448);
+      athlete("⭐",640,470,36,false,0);
+    }else athlete("⭐",dx,dy,44,false,rot);
+    /* комбінація */
+    g.combo.forEach((d,i)=>{
+      const x=480+(i-1.5)*64,y=205;
+      ctx.fillStyle=i<g.idx?(i<g.correct+ (g.mistakes?0:0)?"#1d5c33":"#334"):"#1a2450";
+      if(i<g.idx)ctx.fillStyle="#2a4a7d";
+      if(i===g.idx&&g.phase==="flight")ctx.fillStyle="#e8a91c";
+      ctx.beginPath();ctx.roundRect(x-26,y-26,52,52,12);ctx.fill();
+      ctx.strokeStyle="#4663c4";ctx.lineWidth=2;ctx.stroke();
+      hudText(ARROW[d],x,y+11,"center",30,i===g.idx&&g.phase==="flight"?"#231a00":"#fff");
+    });
+    hudText("Стрибок "+g.diveN+"/2"+(g.scores.length?" · перший: "+g.scores[0].toFixed(1).replace(".",",")+" оч.":""),
+      16,175,"left",18,"#ffe97a");
+    if(g.phase==="ready")bigText("Тисни ДІЮ — стрибок! 🤸",300,32);
+    if(g.phase==="flight"&&g.idx>=4)bigText("🌊 ВХІД — ДІЯ!",300,34,"#aee6ff");
+    if(g.banner)bigText(g.banner,300,36,"#ffe97a");
+  };
+  reset();return g;
+}
+};
+
+/* ============ ЦИКЛ І РОЗМІР ============ */
+function fitCanvas(){
+  const wrap=$("stageWrap");
+  const w=wrap.clientWidth,h=wrap.clientHeight;
+  if(!w||!h)return;
+  const s=Math.min(w/960,h/540);
+  cv.style.width=Math.floor(960*s)+"px";
+  cv.style.height=Math.floor(540*s)+"px";
+}
+window.addEventListener("resize",fitCanvas);
+let lastTs=performance.now();
+function loop(ts){
+  const dt=Math.min(0.033,(ts-lastTs)/1000);lastTs=ts;
+  const g=G;
+  if(g){g.update(dt);if(G===g)g.draw();}
+  if(!G){stadiumBg("#7db9f2","#58a65c",400);
+    athlete("🔥",480,330,64,false,0);
+    bigText("🌿 ОЛІМПІЙСЬКІ ІГРИ 🌿",250,36,"#ffe97a");}
+  requestAnimationFrame(loop);
+}
+renderMenu();
+fitCanvas();
+setTimeout(fitCanvas,60);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
