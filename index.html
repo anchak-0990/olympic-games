@@ -17,10 +17,17 @@
   #main{flex:1;display:grid;grid-template-columns:106px 1fr 106px;min-height:0;background:#000}
   .bar{background:#000;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px;padding:10px 8px}
   .bar .barTitle{color:#5f74b8;font-size:10.5px;font-weight:800;text-align:center;letter-spacing:.4px}
-  .ctlBtn{background:linear-gradient(180deg,#2a3a7d,#1a2450);color:#fff;border:2px solid #4663c4;border-radius:14px;font-size:21px;font-weight:800;padding:14px 4px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.15}
+  .ctlBtn{background:linear-gradient(180deg,#2a3a7d,#1a2450);color:#fff;border:2px solid #4663c4;border-radius:14px;font-size:21px;font-weight:800;padding:14px 4px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.15;flex:1 1 auto;min-height:70px;max-height:124px}
   .ctlBtn small{display:block;font-size:10.5px;font-weight:700;color:#a9c2ff}
   .ctlBtn:active,.ctlBtn.pressed{background:linear-gradient(180deg,#ffd94d,#e8a91c);color:#231a00;border-color:#ffe9a8}
   .ctlBtn:active small,.ctlBtn.pressed small{color:#5c4300}
+  .joyWrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .joy{position:relative;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle,#1a2450 0 55%,#0d1330 72%);border:2px solid #4663c4;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;flex:0 0 auto}
+  .joy.active{border-color:#ffd94d}
+  .joy .tick{position:absolute;color:#7d97d9;font-size:11px;font-weight:800;pointer-events:none;line-height:1}
+  .joy .knob{position:absolute;left:50%;top:50%;width:40px;height:40px;border-radius:50%;background:linear-gradient(180deg,#3a55a8,#22336e);border:2px solid #7d97d9;transform:translate(-50%,-50%);pointer-events:none}
+  .joy.active .knob{background:linear-gradient(180deg,#ffd94d,#e8a91c);border-color:#ffe9a8}
+  .joyLabel{color:#a9c2ff;font-size:10.5px;font-weight:700;text-align:center;line-height:1.2}
   #stageWrap{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;background:#000}
   canvas{display:block;border-radius:6px;background:#87b7e8}
   .overlay{position:absolute;inset:0;overflow-y:auto;background:linear-gradient(180deg,rgba(10,16,44,.96),rgba(16,24,64,.97));padding:12px;display:none;z-index:5}
@@ -64,7 +71,8 @@
     #rightBar{grid-column:2;grid-row:2}
     .bar{flex-direction:row;align-items:stretch;padding:8px;gap:8px}
     .bar .barTitle{display:none}
-    .ctlBtn{flex:1;padding:13px 2px;min-width:0}
+    .ctlBtn{flex:1;padding:13px 2px;min-width:0;min-height:72px;max-height:none}
+    .joy{width:84px;height:84px}
     .ctlBtn small{font-size:9.5px;line-height:1.15;overflow-wrap:anywhere}
     header{gap:6px;padding:5px 8px}
     header a{font-size:12.5px;padding:5px 7px}
@@ -76,7 +84,7 @@
   @media (max-height:500px){
     header{padding:3px 8px}header h1{font-size:14px}
     #status{font-size:12px;min-height:18px;padding:2px 6px}
-    .ctlBtn{padding:9px 3px;font-size:18px}
+    .ctlBtn{padding:9px 3px;font-size:18px;min-height:64px}
     .overlay{position:fixed;inset:0}
     .overlay h2{font-size:17px}
   }
@@ -120,13 +128,13 @@ const DISC={
   jump:  {icon:"🦘",name:"Стрибки у довжину",unit:"м",better:"high",dec:2,mean:7.60,sd:0.45,min:5.60,max:8.60,
           desc:"Розбіг ▶ і відштовхування біля планки"},
   javelin:{icon:"🎯",name:"Метання списа",unit:"м",better:"high",dec:2,mean:70,sd:6.0,min:46,max:92,
-          desc:"Кут ▲▼ і сила кидка"},
+          desc:"Кут джойстиком і сила кидка"},
   swim:  {icon:"🏊",name:"Плавання 50 м",unit:"с",better:"low",dec:2,mean:27.65,sd:1.6,min:23.2,max:33.5,
           desc:"Гребки в ритм і вчасне дихання"},
   lift:  {icon:"🏋️",name:"Важка атлетика",unit:"кг",better:"high",dec:1,mean:129.5,sd:11,min:95,max:170,
-          desc:"Обери вагу, підніми й утримай баланс"},
+          desc:"Обери вагу, підніми й утримай баланс джойстиком"},
   archery:{icon:"🏹",name:"Стрільба з лука",unit:"оч.",better:"high",dec:0,mean:47.5,sd:5.0,min:30,max:59,
-          desc:"Приціл, вітер і 6 стріл"},
+          desc:"Приціл джойстиком, вітер і 6 стріл"},
   dive:  {icon:"🤸",name:"Стрибки у воду",unit:"оч.",better:"high",dec:1,mean:124,sd:12,min:85,max:172,
           desc:"Комбінація обертів і чистий вхід у воду"}
 };
@@ -206,6 +214,17 @@ function arrowScore(distPx){
   return 10-Math.floor(distPx/9);
 }
 /* Стрибки у воду: складність від виконаних обертів, виконання ріжуть помилки й вхід. */
+/* Джойстик: мертва зона 0.18, далі лінійно до 1 на повному відхиленні.
+   Повне відхилення = та сама швидкість, що й утримана клавіша (баланс не міняється). */
+function joyVector(dx,dy,axes){
+  if(axes==="x")dy=0;
+  if(axes==="y")dx=0;
+  let m=Math.hypot(dx,dy);
+  if(m>1){dx/=m;dy/=m;m=1;}
+  if(m<0.18)return {x:0,y:0};
+  const s=(m-0.18)/(0.82*m);
+  return {x:dx*s,y:dy*s};
+}
 function diveScore(rotationsDone,rotationsTotal,mistakes,entryErr){
   const difficulty=44+rotationsDone*7;
   const exec=clamp(1-mistakes*0.06-entryErr*0.35,0.35,1);
@@ -298,11 +317,56 @@ function playerPlaceIn(id){
 /* ============ КНОПКИ (чорні смуги, НЕ на полі) ============ */
 let G=null;               /* поточна дисципліна */
 const held=new Set();
+const JOY={x:0,y:0,active:false};   /* аналоговий джойстик на чорній смузі */
+function resetJoy(){JOY.x=0;JOY.y=0;JOY.active=false;}
 function setButtons(list){
+  resetJoy();
   const L=$("leftBar"),R=$("rightBar");L.innerHTML="";R.innerHTML="";
   const mk=(parent,title)=>{const d=document.createElement("div");d.className="barTitle";d.textContent=title;parent.appendChild(d);};
   mk(L,"КЕРУВАННЯ");mk(R,"КЕРУВАННЯ");
   list.forEach(b=>{
+    if(b.type==="joy"){
+      const wrap=document.createElement("div");wrap.className="joyWrap";
+      const base=document.createElement("div");base.className="joy";
+      base.setAttribute("role","slider");base.setAttribute("aria-label",b.sub||"Джойстик");
+      const ticks=b.axes==="x"?[["◀","left:5px;top:50%;transform:translateY(-50%)"],["▶","right:5px;top:50%;transform:translateY(-50%)"]]
+        :b.axes==="y"?[["▲","top:5px;left:50%;transform:translateX(-50%)"],["▼","bottom:5px;left:50%;transform:translateX(-50%)"]]
+        :[["▲","top:5px;left:50%;transform:translateX(-50%)"],["▼","bottom:5px;left:50%;transform:translateX(-50%)"],
+          ["◀","left:5px;top:50%;transform:translateY(-50%)"],["▶","right:5px;top:50%;transform:translateY(-50%)"]];
+      ticks.forEach(([t,st])=>{const sp=document.createElement("span");sp.className="tick";sp.textContent=t;sp.style.cssText=st;base.appendChild(sp);});
+      const knob=document.createElement("div");knob.className="knob";base.appendChild(knob);
+      let pid=null;
+      const move=e=>{
+        const r=base.getBoundingClientRect();
+        let dx=(e.clientX-(r.left+r.width/2))/(r.width/2);
+        let dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+        if(b.axes==="x")dy=0;
+        if(b.axes==="y")dx=0;
+        const m=Math.hypot(dx,dy);
+        if(m>1){dx/=m;dy/=m;}
+        const v=joyVector(dx,dy,b.axes);
+        JOY.x=v.x;JOY.y=v.y;JOY.active=true;
+        knob.style.transform="translate(calc(-50% + "+(dx*26)+"px),calc(-50% + "+(dy*26)+"px))";
+      };
+      const end=e=>{
+        if(pid!==null&&e.pointerId!==pid)return;
+        pid=null;resetJoy();base.classList.remove("active");
+        knob.style.transform="translate(-50%,-50%)";
+      };
+      base.addEventListener("pointerdown",e=>{
+        e.preventDefault();ensureAudio();pid=e.pointerId;
+        try{base.setPointerCapture(pid);}catch(err){}
+        base.classList.add("active");move(e);
+      });
+      base.addEventListener("pointermove",e=>{if(e.pointerId===pid)move(e);});
+      base.addEventListener("pointerup",end);
+      base.addEventListener("pointercancel",end);
+      base.addEventListener("contextmenu",e=>e.preventDefault());
+      wrap.appendChild(base);
+      if(b.sub){const lb=document.createElement("div");lb.className="joyLabel";lb.textContent=b.sub;wrap.appendChild(lb);}
+      (b.side==="L"?L:R).appendChild(wrap);
+      return;
+    }
     const btn=document.createElement("button");
     btn.className="ctlBtn";btn.dataset.action=b.action;
     btn.innerHTML=b.label+(b.sub?"<small>"+b.sub+"</small>":"");
@@ -388,7 +452,7 @@ function renderMenu(){
     '🏆 Підсумкова церемонія ('+doneCount()+'/7)</button>'+
     '<button class="ghostBtn" id="newBtn">🔄 Нова олімпіада</button></div>'+
     '<div class="note">Клавіатура: WASD / стрілки (працює і в українській розкладці), ДІЯ — Пробіл або J, друга кнопка — Enter або K.<br>'+
-    'На телефоні кнопки — на чорних смугах збоку або внизу, поле завжди вільне. Рекорди й залік зберігаються.</div>';
+    'На телефоні кнопки й джойстики — на чорних смугах збоку або внизу, поле завжди вільне. Рекорди й залік зберігаються.</div>';
   $("menuOv").querySelectorAll("[data-disc]").forEach(c=>
     c.addEventListener("click",()=>{ensureAudio();sfx.click();renderIntro(c.dataset.disc);}));
   const fb=$("finalBtn");if(fb)fb.addEventListener("click",()=>{ensureAudio();renderFinal();});
@@ -401,10 +465,10 @@ function newOlympiad(){
 const HOW={
   run:"🏃 Натискай ◀ і ▶ <b>по черзі</b> (A/D або стрілки) — ритм дає швидкість. Та сама сторона двічі — слабкий крок. Не стартуй до сигналу: фальстарт +0,25 с.",
   jump:"🦘 Розганяйся натисканнями ▶ (D), а біля білої планки тисни 🦘 (Пробіл/W). Заступ за планку — спроба згоріла. Три спроби, зараховується найкраща.",
-  javelin:"🎯 Кут обери ▲▼ (W/S), підтвердь ДІЄЮ, потім зупини смугу сили вчасно. Найдалі летить спис під кутом близько 40°. Три спроби.",
+  javelin:"🎯 Кут обери джойстиком ▲▼ (на ноутбуці W/S), підтвердь ДІЄЮ, потім зупини смугу сили вчасно. Найдалі летить спис під кутом близько 40°. Три спроби.",
   swim:"🏊 Тисни ГРЕБОК (Пробіл/J), коли мітка проходить зелений центр. Коли з'явиться 🌬 — вдихни (W/K), інакше кисень впаде й швидкість просяде. Вдих не вчасно теж гальмує.",
-  lift:"🏋️ Обери вагу ◀▶ і підтвердь. Потім швидко тисни ДІЮ, щоб підняти штангу, і утримай баланс ◀▶, поки мине таймер. Важча вага — більший результат, але легше впустити. Три спроби.",
-  archery:"🏹 Прицілюйся WASD/стрілками, стріляй ДІЄЮ. Вітер зносить стрілу — цілься з поправкою. Рука тремтить дедалі сильніше, тож не тягни. Шість стріл, максимум 60 очок.",
+  lift:"🏋️ Обери вагу джойстиком ◀▶ (на ноутбуці A/D) і підтвердь. Потім швидко тисни ДІЮ, щоб підняти штангу, і утримай баланс джойстиком ◀▶, поки мине таймер. Важча вага — більший результат, але легше впустити. Три спроби.",
+  archery:"🏹 Прицілюйся джойстиком (на ноутбуці WASD/стрілками), стріляй ДІЄЮ. Вітер зносить стрілу — цілься з поправкою. Рука тремтить дедалі сильніше, тож не тягни. Шість стріл, максимум 60 очок.",
   dive:"🤸 Тисни ДІЮ для стрибка, у польоті швидко повторюй комбінацію стрілок — кожна правильна дає оберт. Наприкінці тисни ДІЮ точно при вході у воду: чистий вхід — малий сплеск і високі оцінки. Два стрибки."
 };
 function renderIntro(id){
@@ -689,11 +753,10 @@ jump(){
 /* ---- МЕТАННЯ СПИСА ---- */
 javelin(){
   const g={phase:"angle",attempt:1,results:[],angle:36,power:0,powerDir:1,flyT:0,dist:0,banner:"",
-    buttons:[{action:"up",label:"▲",sub:"Кут + · W",side:"L"},
-             {action:"down",label:"▼",sub:"Кут − · S",side:"L"},
+    buttons:[{type:"joy",axes:"y",sub:"Кут · W/S",side:"L"},
              {action:"act",label:"🎯",sub:"ДІЯ · Пробіл",side:"R"}]};
   const reset=()=>{g.phase="angle";g.angle=36;g.power=0;g.powerDir=1;g.banner="";
-    setStatus("🎯 Спроба "+g.attempt+"/3: обери кут ▲▼, підтвердь ДІЄЮ");};
+    setStatus("🎯 Спроба "+g.attempt+"/3: обери кут джойстиком ▲▼, підтвердь ДІЄЮ");};
   g.press=(a,down)=>{
     if(!down)return;donePress(g,a);
     if(a!=="act"&&a!=="alt")return;
@@ -712,8 +775,8 @@ javelin(){
   g.update=dt=>{
     if(tickDone(g,dt))return;
     if(g.phase==="angle"){
-      if(held.has("up")||held.has("right"))g.angle+=42*dt;
-      if(held.has("down")||held.has("left"))g.angle-=42*dt;
+      let dir=((held.has("up")||held.has("right"))?1:0)-((held.has("down")||held.has("left"))?1:0)-JOY.y;
+      g.angle+=42*clamp(dir,-1,1)*dt;   /* повне відхилення = ті самі 42°/с, що й клавіша */
       g.angle=clamp(g.angle,10,65);
     }else if(g.phase==="power"){
       g.power+=g.powerDir*1.5*dt;
@@ -849,11 +912,10 @@ swim(){
 /* ---- ВАЖКА АТЛЕТИКА ---- */
 lift(){
   const g={phase:"choose",attempt:1,results:[],weight:110,p:0,liftT:0,m:0,vel:0,balT:0,adjT:0,banner:"",
-    buttons:[{action:"left",label:"◀",sub:"Менше/баланс · A",side:"L"},
-             {action:"right",label:"▶",sub:"Більше/баланс · D",side:"R"},
+    buttons:[{type:"joy",axes:"x",sub:"Вага · баланс · A/D",side:"L"},
              {action:"act",label:"🏋️",sub:"ДІЯ · Пробіл",side:"R"}]};
   const reset=()=>{g.phase="choose";g.p=0;g.banner="";
-    setStatus("🏋️ Спроба "+g.attempt+"/3: обери вагу ◀▶, підтвердь ДІЄЮ");};
+    setStatus("🏋️ Спроба "+g.attempt+"/3: обери вагу джойстиком ◀▶, підтвердь ДІЄЮ");};
   const attemptDone=(ok)=>{
     g.results.push(ok?g.weight:0);g.phase="show";
     g.banner=ok?"🏋️ "+fmt("lift",g.weight)+" — зараховано!":"💥 "+fmt("lift",g.weight)+" — штанга впала";
@@ -870,7 +932,7 @@ lift(){
     }else if(g.phase==="lift"&&(a==="act"||a==="alt")){
       g.p+=14/g.weight;tone(300+g.p*300,0.06,"triangle",0.05);
       if(g.p>=1){g.phase="balance";g.balT=2.5;g.m=0;g.vel=0;
-        setStatus("⚖️ Утримай баланс ◀▶, поки мине таймер!");sfx.good();}
+        setStatus("⚖️ Утримай баланс джойстиком ◀▶, поки мине таймер!");sfx.good();}
     }else if(g.phase==="show"&&(a==="act"||a==="alt")){
       if(g.attempt>=3){g.phase="done";g.doneT=1.2;g.finalValue=Math.max(...g.results);
         g.banner="Найкраща: "+fmt("lift",g.finalValue);}
@@ -881,8 +943,9 @@ lift(){
     if(tickDone(g,dt))return;
     if(g.phase==="choose"){
       g.adjT-=dt;
-      if(g.adjT<=0&&(held.has("left")||held.has("right"))){
-        g.weight=clamp(g.weight+(held.has("right")?2.5:-2.5),60,180);g.adjT=0.16;
+      const dir=(held.has("right")?1:0)-(held.has("left")?1:0)+(JOY.x>0.55?1:JOY.x<-0.55?-1:0);
+      if(g.adjT<=0&&dir!==0){
+        g.weight=clamp(g.weight+Math.sign(dir)*2.5,60,180);g.adjT=0.16;  /* той самий крок і темп, що й утримана клавіша */
       }
     }else if(g.phase==="lift"){
       g.liftT-=dt;
@@ -892,9 +955,8 @@ lift(){
     }else if(g.phase==="balance"){
       g.balT-=dt;
       const drift=Math.sin(performance.now()/430)*(0.55+Math.max(0,g.weight-90)*0.011);
-      let acc=drift;
-      if(held.has("left"))acc-=2.4;
-      if(held.has("right"))acc+=2.4;
+      const ctrl=clamp((held.has("right")?1:0)-(held.has("left")?1:0)+JOY.x,-1,1);
+      let acc=drift+ctrl*2.4;   /* повне відхилення = те саме прискорення 2.4, що й клавіша */
       g.vel+=acc*dt;g.vel*=Math.exp(-1.1*dt);g.m+=g.vel*dt;
       if(Math.abs(g.m)>=1)attemptDone(false);
       else if(g.balT<=0)attemptDone(true);
@@ -919,7 +981,7 @@ lift(){
     hudText("Спроба "+g.attempt+"/3",16,175,"left",18,"#ffe97a");
     const res=g.results.map((r,i)=>(i+1)+": "+(r>0?fmt("lift",r):"💥")).join("  ");
     if(res)hudText(res,944,175,"right",16);
-    if(g.phase==="choose")hudText("◀ ▶ вага · ДІЯ — піднімати",480,272,"center",19);
+    if(g.phase==="choose")hudText("джойстик ◀ ▶ — вага · ДІЯ — піднімати",480,272,"center",19);
     if(g.phase==="lift"){
       meter(280,255,400,24,g.p,"#37d67a","висота штанги");
       hudText("⏱ "+Math.max(0,g.liftT).toFixed(1).replace(".",",")+" с",480,312,"center",20,g.liftT<2?"#ffb3b3":"#fff");
@@ -939,10 +1001,7 @@ lift(){
 archery(){
   const CX=560,CY=330,R=105;
   const g={phase:"aim",arrow:1,scores:[],impacts:[],wind:0,aim:{x:CX,y:CY},aimT:0,flyT:0,pending:null,banner:"",
-    buttons:[{action:"up",label:"▲",sub:"W",side:"L"},
-             {action:"down",label:"▼",sub:"S",side:"L"},
-             {action:"left",label:"◀",sub:"A",side:"R"},
-             {action:"right",label:"▶",sub:"D",side:"R"},
+    buttons:[{type:"joy",axes:"xy",sub:"Приціл · WASD",side:"L"},
              {action:"act",label:"🏹",sub:"Постріл · Пробіл",side:"R"}]};
   const newArrow=()=>{
     g.phase="aim";g.aimT=0;
@@ -969,11 +1028,9 @@ archery(){
     if(tickDone(g,dt))return;
     if(g.phase==="aim"){
       g.aimT+=dt;
-      const sp=165*dt;
-      if(held.has("left"))g.aim.x-=sp;
-      if(held.has("right"))g.aim.x+=sp;
-      if(held.has("up"))g.aim.y-=sp;
-      if(held.has("down"))g.aim.y+=sp;
+      const sp=165*dt;   /* повне відхилення джойстика = та сама швидкість прицілу, що й клавіші */
+      g.aim.x+=sp*clamp((held.has("right")?1:0)-(held.has("left")?1:0)+JOY.x,-1,1);
+      g.aim.y+=sp*clamp((held.has("down")?1:0)-(held.has("up")?1:0)+JOY.y,-1,1);
       g.aim.x=clamp(g.aim.x,CX-R-70,CX+R+70);
       g.aim.y=clamp(g.aim.y,CY-R-60,CY+R+60);
     }else if(g.phase==="fly"){
@@ -1039,7 +1096,7 @@ dive(){
              {action:"right",label:"▶",sub:"D",side:"L"},
              {action:"up",label:"▲",sub:"W",side:"R"},
              {action:"down",label:"▼",sub:"S",side:"R"},
-             {action:"act",label:"🤸",sub:"Стрибок/вхід · Пробіл",side:"R"}]};
+             {action:"act",label:"🤸",sub:"ДІЯ · Пробіл",side:"R"}]};
   const FLIGHT=2.4;
   const reset=()=>{
     g.phase="ready";g.idx=0;g.correct=0;g.mistakes=0;g.t=0;g.banner="";g.splash=0;
